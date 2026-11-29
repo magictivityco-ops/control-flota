@@ -1,0 +1,21 @@
+# Maven
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Base de datos local y audios
+*.db
+*.mpeg
+*.mp3
+*.ogg
+*.opus

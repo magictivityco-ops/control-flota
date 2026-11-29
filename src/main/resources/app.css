@@ -1,0 +1,99 @@
+.root {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 13px;
+    -fx-base: #f4f6f8;
+    -fx-accent: #1f6feb;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-padding: 6 16 6 16;
+}
+.tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-font-weight: bold;
+}
+
+.titulo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b2733;
+}
+.seccion {
+    -fx-font-weight: bold;
+    -fx-text-fill: #3a4a5c;
+}
+.nota {
+    -fx-text-fill: #5b6b7c;
+    -fx-font-size: 12px;
+}
+
+.button {
+    -fx-padding: 6 12 6 12;
+}
+
+/* Filas coloreadas por vencimiento */
+.table-row-cell.fila-vencido {
+    -fx-background-color: #fde2e1;
+}
+.table-row-cell.fila-por-vencer {
+    -fx-background-color: #fff4cc;
+}
+.table-row-cell.fila-vencido:selected,
+.table-row-cell.fila-por-vencer:selected {
+    -fx-background-color: -fx-accent;
+}
+.table-row-cell.fila-vencido .table-cell,
+.table-row-cell.fila-por-vencer .table-cell {
+    -fx-text-fill: #1b2733;
+}
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: white;
+}
+
+.negativo {
+    -fx-text-fill: #c62828;
+}
+.table-row-cell .table-cell.negativo {
+    -fx-text-fill: #c62828;
+}
+
+/* Tarjetas del tablero de alertas */
+.tarjeta {
+    -fx-padding: 10 22 10 22;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-min-width: 150;
+}
+.tarjeta-vencido {
+    -fx-background-color: #fde2e1;
+    -fx-border-color: #e57373;
+}
+.tarjeta-por-vencer {
+    -fx-background-color: #fff4cc;
+    -fx-border-color: #e0b84a;
+}
+.tarjeta-numero {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+/* Totales de viajes */
+.totales {
+    -fx-padding: 8 0 0 0;
+}
+.total {
+    -fx-padding: 8 16 8 16;
+    -fx-background-color: white;
+    -fx-border-color: #d5dbe1;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+.total-valor {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.resumen {
+    -fx-padding: 10;
+    -fx-background-color: #eef3f8;
+    -fx-background-radius: 6;
+}
