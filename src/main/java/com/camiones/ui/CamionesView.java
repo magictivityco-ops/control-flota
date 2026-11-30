@@ -38,12 +38,12 @@ public final class CamionesView implements Vista {
         });
 
         var barra = Ui.barra(
-                Ui.boton("Nuevo camión", () -> abrir(null)),
-                Ui.boton("Editar", this::editar),
-                Ui.boton("Actualizar kilometraje", this::actualizarKm),
+                Ui.botonPrimario("+  Nuevo camión", "Dar de alta una unidad", () -> abrir(null)),
+                Ui.boton("Editar", "Modificar el camión seleccionado", this::editar),
+                Ui.boton("Actualizar kilometraje", "Capturar lo que marca el odómetro", this::actualizarKm),
                 Ui.espaciador(),
-                Ui.boton("Eliminar", this::eliminar));
-        raiz.setTop(new VBox(10, Ui.titulo("Camiones"), barra));
+                Ui.botonPeligro("Eliminar", "Borrar el camión seleccionado", this::eliminar));
+        raiz.setTop(new VBox(10, Ui.encabezado("Camiones", "Sus unidades, kilometraje y vencimiento de seguro y verificación. Doble clic para editar."), barra));
         BorderPane.setMargin(tabla, new Insets(10, 0, 0, 0));
         raiz.setCenter(tabla);
         raiz.setPadding(new Insets(14));
@@ -61,13 +61,16 @@ public final class CamionesView implements Vista {
 
     private void abrir(Camion c) {
         boolean nuevo = c == null;
-        FormDialog<Camion> f = new FormDialog<>(nuevo ? "Nuevo camión" : "Editar camión " + c.placas());
+        FormDialog<Camion> f = new FormDialog<>(nuevo ? "Nuevo camión" : "Editar camión " + c.placas(),
+                "Los campos con * son obligatorios. Las fechas sirven para avisarle antes de que venzan.");
+        f.seccion("Datos de la unidad");
         TextField placas = f.texto("Placas *", nuevo ? "" : c.placas());
         TextField marca = f.texto("Marca", nuevo ? "" : c.marca());
         TextField modelo = f.texto("Modelo", nuevo ? "" : c.modelo());
         TextField anio = f.texto("Año", nuevo || c.anio() == null ? "" : c.anio().toString());
         TextField color = f.texto("Color", nuevo ? "" : c.color());
-        f.seccion("Kilometraje y servicio");
+        f.nuevaColumna();
+        f.seccion("Kilometraje y cambio de aceite");
         TextField km = f.add("Km actual (odómetro)", Ui.numField(nuevo ? 0 : c.kmActual()));
         TextField intervalo = f.add("Cambio de aceite cada (km)", Ui.numField(nuevo ? 35_000 : c.intervaloServicio()));
         TextField ultimo = f.add("Km del último servicio", Ui.numField(nuevo ? 0 : c.kmUltimoServicio()));

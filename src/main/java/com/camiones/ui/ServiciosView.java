@@ -53,10 +53,10 @@ public final class ServiciosView implements Vista {
         historial.setPlaceholder(new Label("Sin servicios registrados."));
 
         var barra = Ui.barra(
-                Ui.boton("Registrar cambio de aceite", this::registrar),
-                Ui.boton("Actualizar kilometraje", this::actualizarKm),
+                Ui.botonPrimario("+  Registrar cambio de aceite", "Anotar un servicio: el contador del camión se reinicia", this::registrar),
+                Ui.boton("Actualizar kilometraje", "Capturar lo que marca el odómetro del camión seleccionado", this::actualizarKm),
                 Ui.espaciador(),
-                Ui.boton("Eliminar servicio del historial", this::eliminar));
+                Ui.botonPeligro("Eliminar servicio", "Borrar el servicio seleccionado en el historial", this::eliminar));
         Label nota = new Label("Al registrar un servicio, el contador del camión se reinicia desde ese kilometraje. "
                 + "Avisa " + Formato.num(Alertas.KM_AVISO) + " km antes.");
         nota.getStyleClass().add("nota");
@@ -68,7 +68,7 @@ public final class ServiciosView implements Vista {
         split.setOrientation(Orientation.VERTICAL);
         split.setDividerPositions(0.5);
 
-        raiz.setTop(new VBox(10, Ui.titulo("Servicios (cambio de aceite)"), barra, nota));
+        raiz.setTop(new VBox(10, Ui.encabezado("Servicios (cambio de aceite)", "Cuántos km le faltan a cada camión para su próximo cambio de aceite. En rojo: ya le toca."), barra, nota));
         BorderPane.setMargin(split, new Insets(10, 0, 0, 0));
         raiz.setCenter(split);
         raiz.setPadding(new Insets(14));

@@ -38,7 +38,7 @@ public final class AlertasView implements Vista {
                 + com.camiones.service.Formato.num(Alertas.KM_AVISO) + " km antes de cada cambio de aceite.");
         nota.getStyleClass().add("nota");
 
-        VBox arriba = new VBox(10, Ui.titulo("Alertas y vencimientos"), new HBox(12, tarjetaV, tarjetaP), nota);
+        VBox arriba = new VBox(10, Ui.encabezado("Alertas y vencimientos", "Lo que necesita atención: cambios de aceite, seguros, verificaciones y licencias."), new HBox(12, tarjetaV, tarjetaP), nota);
         arriba.setPadding(new Insets(0, 0, 10, 0));
         raiz.setTop(arriba);
         raiz.setCenter(tabla);

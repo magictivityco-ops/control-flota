@@ -15,6 +15,24 @@ public final class DatosEjemplo {
 
     private DatosEjemplo() {}
 
+    /**
+     * Carga la demo solo la primera vez que se crea la base. Se marca con PRAGMA user_version, así que si el
+     * usuario después borra todo para empezar con sus datos reales, la demo no vuelve a aparecer.
+     */
+    public static void cargarSiEsPrimeraVez() {
+        try (Statement st = Database.get().createStatement()) {
+            int version;
+            try (ResultSet rs = st.executeQuery("PRAGMA user_version")) {
+                version = rs.next() ? rs.getInt(1) : 0;
+            }
+            if (version >= 1) return;
+            if (baseVacia()) cargar();
+            st.execute("PRAGMA user_version = 1");
+        } catch (SQLException e) {
+            throw Jdbc.wrap(e);
+        }
+    }
+
     public static boolean baseVacia() {
         try (Statement st = Database.get().createStatement();
              ResultSet rs = st.executeQuery("SELECT (SELECT COUNT(*) FROM camion) + (SELECT COUNT(*) FROM chofer)")) {

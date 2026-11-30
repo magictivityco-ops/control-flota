@@ -39,11 +39,11 @@ public final class ChoferesView implements Vista {
         });
 
         var barra = Ui.barra(
-                Ui.boton("Nuevo chofer", () -> abrir(null)),
-                Ui.boton("Editar", () -> abrir(Ui.seleccion(tabla, "un chofer"))),
+                Ui.botonPrimario("+  Nuevo chofer", "Dar de alta un operador", () -> abrir(null)),
+                Ui.boton("Editar", "Modificar el chofer seleccionado", () -> abrir(Ui.seleccion(tabla, "un chofer"))),
                 Ui.espaciador(),
-                Ui.boton("Eliminar", this::eliminar));
-        raiz.setTop(new VBox(10, Ui.titulo("Choferes"), barra));
+                Ui.botonPeligro("Eliminar", "Borrar el chofer seleccionado", this::eliminar));
+        raiz.setTop(new VBox(10, Ui.encabezado("Choferes", "Sus operadores y la vigencia de su licencia. Doble clic para editar."), barra));
         BorderPane.setMargin(tabla, new Insets(10, 0, 0, 0));
         raiz.setCenter(tabla);
         raiz.setPadding(new Insets(14));
