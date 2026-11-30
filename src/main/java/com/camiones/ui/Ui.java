@@ -14,6 +14,9 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -158,11 +161,48 @@ public final class Ui {
         return b;
     }
 
+    /** Botón azul para la acción principal de la pantalla (crear / registrar). */
+    public static Button botonPrimario(String texto, String ayuda, Runnable accion) {
+        Button b = boton(texto, accion);
+        b.getStyleClass().add("primario");
+        b.setTooltip(new Tooltip(ayuda));
+        return b;
+    }
+
+    /** Botón con contorno rojo para acciones que borran información. */
+    public static Button botonPeligro(String texto, String ayuda, Runnable accion) {
+        Button b = boton(texto, accion);
+        b.getStyleClass().add("peligro");
+        b.setTooltip(new Tooltip(ayuda));
+        return b;
+    }
+
+    public static Button boton(String texto, String ayuda, Runnable accion) {
+        Button b = boton(texto, accion);
+        b.setTooltip(new Tooltip(ayuda));
+        return b;
+    }
+
+    /** Título grande de la pantalla con una línea que explica para qué sirve. */
+    public static VBox encabezado(String titulo, String descripcion) {
+        Label d = new Label(descripcion);
+        d.getStyleClass().add("descripcion");
+        d.setWrapText(true);
+        return new VBox(2, titulo(titulo), d);
+    }
+
     public static HBox barra(javafx.scene.Node... nodos) {
         HBox h = new HBox(8, nodos);
         h.setAlignment(Pos.CENTER_LEFT);
         h.getStyleClass().add("barra");
         return h;
+    }
+
+    /** Como {@link #barra} pero pasa a la siguiente línea si no cabe en el ancho de la ventana. */
+    public static FlowPane flujo(javafx.scene.Node... nodos) {
+        FlowPane f = new FlowPane(8, 8, nodos);
+        f.setAlignment(Pos.CENTER_LEFT);
+        return f;
     }
 
     public static Region espaciador() {

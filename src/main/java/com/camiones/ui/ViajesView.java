@@ -14,12 +14,13 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
@@ -71,7 +72,7 @@ public final class ViajesView implements Vista {
         desde.setOnAction(e -> Ui.ejecutar(this::cargarTabla));
         hasta.setOnAction(e -> Ui.ejecutar(this::cargarTabla));
 
-        var filtros = Ui.barra(new Label("Camión:"), filtroCamion, new Label("Desde:"), desde,
+        var filtros = Ui.flujo(new Label("Filtrar por camión:"), filtroCamion, new Label("Desde:"), desde,
                 new Label("Hasta:"), hasta,
                 Ui.boton("Este mes", () -> {
                     LocalDate hoy = LocalDate.now();
@@ -86,20 +87,20 @@ public final class ViajesView implements Vista {
                     cargarTabla();
                 }));
         var barra = Ui.barra(
-                Ui.boton("Nuevo viaje", () -> abrir(null)),
-                Ui.boton("Editar", () -> abrir(Ui.seleccion(tabla, "un viaje"))),
+                Ui.botonPrimario("+  Nuevo viaje", "Registrar una vuelta nueva", () -> abrir(null)),
+                Ui.boton("Editar", "Abrir el viaje seleccionado en la tabla", () -> abrir(Ui.seleccion(tabla, "un viaje"))),
                 Ui.espaciador(),
-                Ui.boton("Eliminar", this::eliminar));
+                Ui.botonPeligro("Eliminar", "Borrar el viaje seleccionado", this::eliminar));
 
-        raiz.setTop(new VBox(10, Ui.titulo("Viajes"), barra, filtros));
+        raiz.setTop(new VBox(10, Ui.encabezado("Viajes", "Cada vuelta con su diésel, gastos y factura. Doble clic en un viaje para abrirlo."), barra, filtros));
         BorderPane.setMargin(tabla, new Insets(10, 0, 10, 0));
         raiz.setCenter(tabla);
         raiz.setBottom(totales());
         raiz.setPadding(new Insets(14));
     }
 
-    private HBox totales() {
-        HBox h = new HBox(12,
+    private FlowPane totales() {
+        FlowPane h = new FlowPane(12, 8,
                 total("Viajes", totViajes), total("Km recorridos", totKm), total("Rendimiento prom.", totRend),
                 total("Facturado", totFactura), total("Gastos", totGastos), total("Utilidad bruta", totUtilidad));
         h.getStyleClass().add("totales");
@@ -122,7 +123,11 @@ public final class ViajesView implements Vista {
         List<Camion> listaCamiones = camiones.todos();
         if (listaCamiones.isEmpty()) throw new IllegalArgumentException("Primero registre un camión en la pestaña Camiones.");
 
-        FormDialog<Viaje> f = new FormDialog<>(nuevo ? "Nuevo viaje" : "Editar viaje");
+        FormDialog<Viaje> f = new FormDialog<>(nuevo ? "Nuevo viaje" : "Editar viaje",
+                "Capture los datos de la vuelta. La utilidad se calcula sola abajo a la derecha. Los campos con * son obligatorios.");
+
+        // ----- Columna izquierda: datos del viaje y gastos -----
+        f.seccion("1. Datos del viaje");
         DatePicker fecha = f.add("Fecha *", Ui.datePicker(nuevo ? LocalDate.now() : v.fecha()));
         ComboBox<Camion> camion = f.add("Camión *", new ComboBox<>(FXCollections.observableArrayList(listaCamiones)));
         ComboBox<Chofer> chofer = f.add("Chofer", new ComboBox<>(FXCollections.observableArrayList(choferes.todos())));
@@ -137,35 +142,45 @@ public final class ViajesView implements Vista {
         TextField destino = f.texto("Destino", nuevo ? "" : v.destino());
         TextField ton = f.add("Toneladas", Ui.numField(nuevo ? 0 : v.toneladas()));
 
-        f.seccion("Diésel y rendimiento");
-        TextField km = f.add("Distancia recorrida (km)", Ui.numField(nuevo ? 0 : v.distanciaKm()));
-        TextField litros = f.add("Litros de diésel cargados", Ui.numField(nuevo ? 0 : v.litros()));
-        TextField precio = f.add("Precio por litro", Ui.numField(nuevo ? ultimoPrecio() : v.precioLitro()));
+        origen.setPromptText("Ej. Guadalajara");
+        destino.setPromptText("Ej. Monterrey");
 
-        f.seccion("Gastos");
-        TextField casetas = f.add("Casetas", Ui.numField(nuevo ? 0 : v.casetas()));
-        TextField pagoChofer = f.add("Pago al chofer", Ui.numField(nuevo ? 0 : v.pagoChofer()));
-        TextField muertos = f.add("Gastos muertos", Ui.numField(nuevo ? 0 : v.gastosMuertos()));
-        TextField nota = f.texto("Detalle gastos muertos", nuevo ? "" : v.notaGastos());
+        f.seccion("2. Gastos del viaje");
+        TextField casetas = f.add("Casetas $", Ui.numField(nuevo ? 0 : v.casetas()));
+        TextField pagoChofer = f.add("Pago al chofer $", Ui.numField(nuevo ? 0 : v.pagoChofer()));
+        TextField muertos = f.add("Gastos muertos $", Ui.numField(nuevo ? 0 : v.gastosMuertos()));
+        TextField nota = f.texto("¿En qué se gastó?", nuevo ? "" : v.notaGastos());
         nota.setPromptText("Federal, desponchada, maniobras…");
 
-        f.seccion("Factura");
-        TextField cp = f.texto("No. carta porte", nuevo ? "" : v.cartaPorte());
-        TextField factura = f.add("Monto de la factura", Ui.numField(nuevo ? 0 : v.montoFactura()));
-
+        // ----- Columna derecha: diésel, factura y resultado -----
+        f.nuevaColumna();
+        f.seccion("3. Diésel");
+        TextField km = f.add("Km recorridos", Ui.numField(nuevo ? 0 : v.distanciaKm()));
+        TextField litros = f.add("Litros cargados", Ui.numField(nuevo ? 0 : v.litros()));
+        TextField precio = f.add("Precio por litro $", Ui.numField(nuevo ? ultimoPrecio() : v.precioLitro()));
         CheckBox sumarKm = new CheckBox("Sumar estos km al odómetro del camión");
         sumarKm.setSelected(nuevo);
         if (nuevo) f.ancho(sumarKm);
 
-        // Resumen calculado en vivo
+        f.seccion("4. Factura");
+        TextField cp = f.texto("No. carta porte", nuevo ? "" : v.cartaPorte());
+        TextField factura = f.add("Monto facturado $", Ui.numField(nuevo ? 0 : v.montoFactura()));
+
+        // Resultado calculado en vivo
         Label rRend = new Label(), rDiesel = new Label(), rGastos = new Label(), rUtil = new Label();
+        rUtil.getStyleClass().add("resultado-utilidad");
         GridPane resumen = new GridPane();
         resumen.setHgap(16);
         resumen.setVgap(4);
-        resumen.getStyleClass().add("resumen");
-        resumen.addRow(0, new Label("Rendimiento:"), rRend, new Label("Costo diésel:"), rDiesel);
-        resumen.addRow(1, new Label("Gastos totales:"), rGastos, new Label("Utilidad bruta:"), rUtil);
-        f.ancho(resumen);
+        resumen.addRow(0, new Label("Rendimiento"), rRend, new Label("Diésel"), rDiesel);
+        resumen.addRow(1, new Label("Gastos totales"), rGastos);
+        Label tituloRes = new Label("Resultado del viaje");
+        tituloRes.getStyleClass().add("form-seccion");
+        Label tituloUtil = new Label("Utilidad bruta (factura − gastos)");
+        tituloUtil.getStyleClass().add("nota");
+        VBox resultado = new VBox(4, tituloRes, resumen, new Separator(), tituloUtil, rUtil);
+        resultado.getStyleClass().add("resultado");
+        f.bloque(resultado);
         Runnable recalcular = () -> {
             Viaje t = new Viaje(null, null, 0, null, null, null, 0, Ui.numSilencioso(km), Ui.numSilencioso(litros),
                     Ui.numSilencioso(precio), Ui.numSilencioso(casetas), Ui.numSilencioso(pagoChofer),

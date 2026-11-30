@@ -46,11 +46,13 @@ public final class ViajeRepo {
                 : """
                   UPDATE viaje SET fecha=?, camion_id=?, chofer_id=?, origen=?, destino=?, toneladas=?, distancia_km=?,
                       litros=?, precio_litro=?, casetas=?, pago_chofer=?, gastos_muertos=?, nota_gastos=?,
-                      carta_porte=?, monto_factura=? WHERE id=""" + v.id();
+                      carta_porte=?, monto_factura=? WHERE id=?""";
         try (PreparedStatement ps = Database.get().prepareStatement(sql)) {
-            Jdbc.bind(ps, v.fecha(), v.camionId(), v.choferId(), v.origen(), v.destino(), v.toneladas(),
-                    v.distanciaKm(), v.litros(), v.precioLitro(), v.casetas(), v.pagoChofer(), v.gastosMuertos(),
-                    v.notaGastos(), v.cartaPorte(), v.montoFactura());
+            List<Object> vals = new ArrayList<>(java.util.Arrays.asList(v.fecha(), v.camionId(), v.choferId(),
+                    v.origen(), v.destino(), v.toneladas(), v.distanciaKm(), v.litros(), v.precioLitro(), v.casetas(),
+                    v.pagoChofer(), v.gastosMuertos(), v.notaGastos(), v.cartaPorte(), v.montoFactura()));
+            if (v.id() != null) vals.add(v.id());
+            Jdbc.bind(ps, vals.toArray());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw Jdbc.wrap(e);

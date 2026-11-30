@@ -28,9 +28,10 @@ public final class ChoferRepo {
     public void guardar(Chofer c) {
         String sql = c.id() == null
                 ? "INSERT INTO chofer (nombre, telefono, licencia, vence_licencia) VALUES (?,?,?,?)"
-                : "UPDATE chofer SET nombre=?, telefono=?, licencia=?, vence_licencia=? WHERE id=" + c.id();
+                : "UPDATE chofer SET nombre=?, telefono=?, licencia=?, vence_licencia=? WHERE id=?";
         try (PreparedStatement ps = Database.get().prepareStatement(sql)) {
-            Jdbc.bind(ps, c.nombre().trim(), c.telefono(), c.licencia(), c.venceLicencia());
+            if (c.id() == null) Jdbc.bind(ps, c.nombre().trim(), c.telefono(), c.licencia(), c.venceLicencia());
+            else Jdbc.bind(ps, c.nombre().trim(), c.telefono(), c.licencia(), c.venceLicencia(), c.id());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw Jdbc.wrap(e);

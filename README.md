@@ -24,6 +24,19 @@ mvn package             # genera target/control-flota.jar (incluye dependencias)
 java -jar target/control-flota.jar
 ```
 
+## Entregar al cliente (Java incluido)
+
+```powershell
+.\empaquetar.ps1          # compila y genera target\dist\
+```
+
+- `target\dist\Control de Flota\Control de Flota.exe`: versión portátil (también en `Control de Flota-portatil.zip`).
+- `target\dist\Control de Flota-1.0.0.exe`: instalador con acceso directo en Escritorio y menú Inicio. Requiere
+  [WiX Toolset 3.x](https://github.com/wixtoolset/wix3/releases) en el PATH (o `-Wix C:uta\wix`).
+- **Firma digital:** el `.exe` no está firmado. En equipos con *Smart App Control* de Windows 11 activo se bloquea;
+  en los demás, SmartScreen muestra "Windows protegió su PC" (Más información → Ejecutar de todas formas).
+  Para evitarlo hay que firmarlo con un certificado de firma de código.
+
 La base de datos se crea en `~/ControlFlota/flota.db`. Si está vacía, la primera vez se cargan **datos de ejemplo** para el demo; borre ese archivo para empezar en limpio.
 
 ## Estructura

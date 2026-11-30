@@ -27,7 +27,11 @@ public final class CamionRepo {
                 c.intervaloServicio(), c.kmUltimoServicio(), c.venceSeguro(), c.venceVerificacion()};
         String sql = c.id() == null
                 ? "INSERT INTO camion (placas, marca, modelo, anio, color, km_actual, intervalo_servicio, km_ultimo_servicio, vence_seguro, vence_verificacion) VALUES (?,?,?,?,?,?,?,?,?,?)"
-                : "UPDATE camion SET placas=?, marca=?, modelo=?, anio=?, color=?, km_actual=?, intervalo_servicio=?, km_ultimo_servicio=?, vence_seguro=?, vence_verificacion=? WHERE id=" + c.id();
+                : "UPDATE camion SET placas=?, marca=?, modelo=?, anio=?, color=?, km_actual=?, intervalo_servicio=?, km_ultimo_servicio=?, vence_seguro=?, vence_verificacion=? WHERE id=?";
+        if (c.id() != null) {
+            vals = java.util.Arrays.copyOf(vals, vals.length + 1);
+            vals[vals.length - 1] = c.id();
+        }
         try (PreparedStatement ps = Database.get().prepareStatement(sql)) {
             Jdbc.bind(ps, vals);
             ps.executeUpdate();
